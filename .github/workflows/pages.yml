@@ -25,24 +25,28 @@ jobs:
           find public -type f -regex '.*\.\(txt\|conf\|tpl\|rules\|csv\)$' -exec gzip -f -k -9 {} \;
           find public -type f -regex '.*\.\(txt\|conf\|tpl\|rules\|csv\)$' -exec brotli -f -k -9 {} \;
           find public -type f -regex '.*\.\(txt\|conf\|tpl\|rules\|csv\)$' -exec zstd -f -k -9 {} \;
+      - name: Upload Public Folder
+        uses: actions/upload-artifact@v6
+        with:
+          name: public
+          path: ./public
+          retention-days: 30
+      - name: Upload Tmp Folder
+        uses: actions/upload-artifact@v6
+        with:
+          name: tmp
+          path: ./tmp
+          retention-days: 30
+      # https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github#file-size-limits
+      - name: Delete >100MB files in public folder
+        run: |
+          find ./public/ -type f -size +100M -delete
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./public
           force_orphan: true
-      - name: "Upload Public Folder"
-        uses: actions/upload-artifact@v6
-        with:
-          name: public
-          path: ./public
-          retention-days: 30
-      - name: "Upload Tmp Folder"
-        uses: actions/upload-artifact@v6
-        with:
-          name: tmp
-          path: ./tmp
-          retention-days: 30
       - name: Check GitLab Status
         env:
           GITHUB_ENV: ${{ env.GITHUB_ENV }}
