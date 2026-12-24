@@ -40,7 +40,7 @@ jobs:
       # https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github#file-size-limits
       - name: Delete >100MB files in public folder
         run: |
-          find ./public/ -type f -size +100M -delete
+          find ./public/ -type f -size +102400k -delete -print
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         with:
